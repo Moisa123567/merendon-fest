@@ -111,6 +111,18 @@ h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
 .t-demo{display:inline-block;font-size:11.5px;font-weight:600;color:#33505F;border:1px solid #C9D2D8;border-radius:6px;padding:4px 7px}
 .ticket-wrap .btn{width:min(340px,88vw);animation:fade .5s .25s both}
 
+.tag{position:fixed;left:0;top:0;z-index:6;width:max-content;transform:translate(-50%,calc(-100% - 12px));pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.tag.on{opacity:1}
+.tag .in{display:flex;align-items:center;gap:7px;background:rgba(4,16,28,.94);border:1px solid rgba(226,226,226,.18);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tag .in i{width:9px;height:9px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.tag .pr{font-variant-numeric:tabular-nums;color:#E2E2E2;font-weight:500}
+.tag .oc{color:#93A7B6;font-weight:500}
+.tag button{pointer-events:auto;margin:-2px -6px -2px 4px;background:#fff;color:#041B29;border-radius:999px;padding:0 12px;font-size:12.5px;font-weight:700;min-height:32px}
+.tag.small .in{font-size:12.5px;padding:5px 11px}
+.tag::after{content:'';position:absolute;left:50%;bottom:-5px;width:9px;height:9px;background:rgba(4,16,28,.94);transform:translateX(-50%) rotate(45deg);border-right:1px solid rgba(226,226,226,.18);border-bottom:1px solid rgba(226,226,226,.18)}
+#finger{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(255,255,255,.18);box-shadow:0 4px 18px rgba(0,0,0,.35);z-index:31;pointer-events:none;opacity:0;transition:left .5s cubic-bezier(.45,0,.25,1),top .5s cubic-bezier(.45,0,.25,1),opacity .3s,transform .14s}
+#finger.on{opacity:1}
+#finger.press{transform:scale(.75);background:rgba(255,255,255,.42)}
 #tapfx{position:fixed;left:0;top:0;width:0;height:0;z-index:30;pointer-events:none}
 .tap{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);animation:tap .75s ease-out forwards}
 @keyframes tap{0%{transform:scale(.35);opacity:0}25%{opacity:1}100%{transform:scale(1.35);opacity:0}}
@@ -168,6 +180,9 @@ body.rec{cursor:none}
 <section class="sheet hidden" id="sheet" aria-live="polite"><div class="grab"></div><div id="sheetIn"></div></section>
 <div class="ticket-wrap" id="ticketWrap" hidden></div>
 <div id="tapfx"></div>
+<div class="tag" id="ztag"><div class="in"></div></div>
+<div class="tag small" id="stag"><div class="in"></div></div>
+<div id="finger"></div>
 <div class="loader" id="loader"><div>MERENDÓN <em>FEST</em></div><span class="bar"><i id="bar"></i></span></div>
 
 <script type="importmap">
@@ -623,7 +638,7 @@ const findSeat = (zone, row, num) => seatsByZone[zone].find(s => s.rowLabel===ro
 const OCC = { platinum:.55, butaca:.5 };
 for (const s of seats) s.occ = rnd() < OCC[s.zone];
 const DEMO_SEAT = findSeat('platinum','C',34);
-DEMO_SEAT.occ = false;
+DEMO_SEAT.occ = false; findSeat('platinum','D',28).occ = false; findSeat('platinum','C',41).occ = false;
 const seatMeshes = {}, seatCol = { chair:new THREE.Color('#141619'), butaca:new THREE.Color(ZONES.butaca.color).multiplyScalar(.8), butOcc:new THREE.Color('#2B4F60') };
 const dm = new THREE.Object3D();
 function seatMatrix(s, sc=1) { dm.position.copy(s.pos); dm.rotation.set(0, s.rotY, 0); dm.scale.setScalar(sc); dm.updateMatrix(); return dm.matrix; }
@@ -633,9 +648,13 @@ for (const z of ['platinum','butaca']) {
   list.forEach((s,i) => { s.idx = i; m.setMatrixAt(i, seatMatrix(s)); m.setColorAt(i, z==='platinum' ? seatCol.chair : (s.occ ? seatCol.butOcc : seatCol.butaca)); });
   m.castShadow = !MOBILE; m.receiveShadow = true; scene.add(m); seatMeshes[z] = m;
 }
+const SEAT_AV = { platinum:new THREE.Color(ZONES.platinum.color).multiplyScalar(1.75), butaca:new THREE.Color(ZONES.butaca.color).multiplyScalar(1.25) };
+const SEAT_OCC = new THREE.Color('#2A2E35'), SEAT_HOV = new THREE.Color('#FFFFFF');
+const seatHL = { platinum:false, butaca:false };
+function seatColorFor(s) { if (seatHL[s.zone]) return s.occ ? SEAT_OCC : SEAT_AV[s.zone]; return s.zone==='platinum' ? seatCol.chair : (s.occ ? seatCol.butOcc : seatCol.butaca); }
 function paintSeats(zone, highlight) {
-  const m = seatMeshes[zone], z = ZONES[zone]; const av = new THREE.Color(z.color).multiplyScalar(zone==='platinum' ? 1.25 : .95);
-  seatsByZone[zone].forEach((s,i) => m.setColorAt(i, highlight ? (s.occ ? new THREE.Color('#0E1013') : av) : (zone==='platinum' ? seatCol.chair : (s.occ ? seatCol.butOcc : seatCol.butaca))));
+  const m = seatMeshes[zone]; seatHL[zone] = highlight;
+  seatsByZone[zone].forEach((s,i) => m.setColorAt(i, seatColorFor(s)));
   m.instanceColor.needsUpdate = true;
 }
 
@@ -738,16 +757,80 @@ selRing.position.y = .03;
 const selLight = new THREE.PointLight(GREEN, 0, 5, 2); selLight.position.set(0, 1.2, 0);
 sel.add(selChair, selSeat, selRing, selLight); sel.visible = false; scene.add(sel);
 
+/* ================= resaltar zonas y sillas ================= */
+const HOVER = { zone:null, part:null, seat:null, touch:false, was:false };
+const zkey = (z, p) => `${z}|${p || ''}`;
+const ZANCHOR = { 'frente|':new V3(-14, 4, -24), 'platinum|':new V3(0, 2.5, 14), 'butaca|':new V3(-46, 11, -26), 'preferencia|oeste':new V3(-46, 11, 26), 'preferencia|este':new V3(46, 11, 0), 'general|':new V3(0, 11, 70) };
+const ZPOINT = { 'frente|':new V3(-14, 1, -26), 'platinum|':new V3(0, .6, 13), 'butaca|':new V3(-45, 6, -26), 'preferencia|oeste':new V3(-45, 6, 26), 'preferencia|este':new V3(45, 6, 0), 'general|':new V3(0, 6, 69) };
+function standLoop(st, a0, a1) { const yF = BASE + .25, yT = rowH(ROWS-1) + .2; return [toW(st,a0,yF,-.1), toW(st,a1,yF,-.1), toW(st,a1,yT,ROWS*D), toW(st,a0,yT,ROWS*D)]; }
+const OUTLINE_PTS = {
+  'frente|':[new V3(-33,.25,-47), new V3(33,.25,-47), new V3(33,.25,.4), new V3(-33,.25,.4)],
+  'platinum|':[new V3(-28.2,.25,1.8), new V3(28.2,.25,1.8), new V3(28.2,.25,25.4), new V3(-28.2,.25,25.4)],
+  'butaca|':standLoop(ST.west,-52,0), 'preferencia|oeste':standLoop(ST.west,0,52), 'preferencia|este':standLoop(ST.east,-52,52), 'general|':standLoop(ST.south,-28,28)
+};
+const outlines = {};
+for (const [k, pts] of Object.entries(OUTLINE_PTS)) {
+  const gs = []; for (let i=0;i<pts.length;i++){ const a = pts[i], b = pts[(i+1)%pts.length]; gs.push(limb(a, b, .32, .32, 8, 1, true), new THREE.SphereGeometry(.32, 8, 6).translate(a.x, a.y, a.z)); }
+  const col = new THREE.Color(ZONES[k.split('|')[0]].color).lerp(new THREE.Color('#ffffff'), .45).multiplyScalar(1.7);
+  const m = add(merge(gs), basic(col, { transparent:true, opacity:0, depthWrite:false }), { cast:false, receive:false }); m.visible = false; m.renderOrder = 5; outlines[k] = m;
+}
+const ztag = document.getElementById('ztag'), stag = document.getElementById('stag');
+const hoverGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:smokeTex, color:new THREE.Color(2.2, 2.4, 2.8), transparent:true, opacity:0, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending, fog:false }));
+hoverGlow.scale.set(2.4, 2.4, 1); hoverGlow.renderOrder = 6; scene.add(hoverGlow);
+function setZoneHover(z, touch=false) {
+  const k = z ? zkey(z.zone, z.part) : null, cur = HOVER.zone ? zkey(HOVER.zone, HOVER.part) : null;
+  if (k === cur && touch === HOVER.touch) return;
+  HOVER.zone = z ? z.zone : null; HOVER.part = z ? (z.part || null) : null; HOVER.touch = touch;
+  if (z) { const Z = ZONES[z.zone];
+    ztag.querySelector('.in').innerHTML = `<i style="--c:${Z.color}"></i>${Z.name} · <span class="pr">${fmt(Z.price)}</span>${touch ? '<button data-go>Ver esta zona</button>' : ''}`;
+    ztag.classList.add('on'); }
+  else ztag.classList.remove('on');
+  canvas.style.cursor = z ? 'pointer' : '';
+}
+ztag.addEventListener('click', e => { if (!e.target.closest('[data-go]') || !HOVER.zone || REC) return; const z = { zone:HOVER.zone, part:HOVER.part }; setZoneHover(null); selectZone(z.zone, z.part); });
+function liftMatrix(s) { dm.position.copy(s.pos); dm.position.y += .16; dm.rotation.set(0, s.rotY, 0); dm.scale.setScalar(1.04); dm.updateMatrix(); return dm.matrix; }
+function setSeatHover(s) {
+  if (HOVER.seat === s) return;
+  const prev = HOVER.seat; HOVER.seat = s;
+  if (prev && prev !== selected) { const m = seatMeshes[prev.zone]; m.setMatrixAt(prev.idx, seatMatrix(prev)); m.setColorAt(prev.idx, seatColorFor(prev)); m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  if (s && !s.occ && s !== selected) { const m = seatMeshes[s.zone]; m.setMatrixAt(s.idx, liftMatrix(s)); m.setColorAt(s.idx, SEAT_HOV); m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  if (s && !s.occ) hoverGlow.position.copy(s.pos).setY(s.pos.y + .6);
+  if (s) { stag.querySelector('.in').innerHTML = s.occ ? '<span class="oc">Ocupada</span>' : `Fila ${s.rowLabel} · Silla ${s.num} · <span class="pr">${fmt(ZONES[s.zone].price)}</span>`; stag.classList.add('on'); }
+  else stag.classList.remove('on');
+  canvas.style.cursor = s && !s.occ ? 'pointer' : '';
+}
+function clearHover() { setZoneHover(null); setSeatHover(null); }
+function placeTag(el, p) { const q = toScreen(p); if (q.z > 1) { el.style.visibility = 'hidden'; return; } el.style.visibility = ''; const hw = el.offsetWidth/2 + 10; el.style.left = clamp(q.x, hw, innerWidth - hw) + 'px'; el.style.top = Math.max(q.y, el.offsetHeight + 70) + 'px'; }
+function updateTags() {
+  if (HOVER.zone) placeTag(ztag, ZANCHOR[zkey(HOVER.zone, HOVER.part)]);
+  if (HOVER.seat) placeTag(stag, HOVER.seat.pos.clone().setY(HOVER.seat.pos.y + 1.15));
+  const go = HOVER.seat && !HOVER.seat.occ ? .55 + .2*Math.sin(T0*6) : 0; hoverGlow.material.opacity += (go - hoverGlow.material.opacity) * .3;
+}
+const mouse = { x:0, y:0, dirty:false };
+function hoverAt(x, y) {
+  if (cam.mode === 'fly' || REC) return;
+  if (state.view === 'overview') setZoneHover(zoneAt(x, y));
+  else if (state.view === 'zone') setSeatHover(seatNear(x, y, 34, true));
+}
+
 /* ================= colores de zona (enfocar / apagar) ================= */
 const look = { focus:null, ga:false };
 const tmpC = new THREE.Color();
-function updateZoneColors(k) {
+const tmpE = new THREE.Color();
+function updateZoneColors(dt) {
+  const hov = !look.focus && HOVER.zone, k = 1 - Math.exp(-dt * (hov || HOVER.was ? 14 : 4));
+  HOVER.was = !!hov;
   for (const id of ORDER) {
-    const dim = look.focus && look.focus !== id ? .35 : 1;
+    let dim = look.focus && look.focus !== id ? .35 : 1;
+    if (hov) dim = id === HOVER.zone ? 1.9 : .5;
     tmpC.copy(zoneBase[id]).multiplyScalar(dim);
     if (look.ga && look.focus === id) tmpC.copy(GREEN).multiplyScalar(.55);
     zoneMats[id].color.lerp(tmpC, k);
+    tmpE.set(0,0,0); if (hov && id === HOVER.zone) tmpE.set(ZONES[id].color).multiplyScalar(id === 'frente' ? .5 : .18);
+    zoneMats[id].emissive.lerp(tmpE, k);
   }
+  const hk = hov ? zkey(HOVER.zone, HOVER.part) : null;
+  for (const [key, m] of Object.entries(outlines)) { const tgt = key === hk ? 1 : 0; m.material.opacity += (tgt - m.material.opacity) * k; m.visible = m.material.opacity > .01; }
 }
 function updateMini() {
   document.querySelectorAll('.mini .z').forEach(el => el.classList.toggle('sel', !!look.focus && look.ga && el.dataset.z === look.focus && (state.zone !== 'preferencia' || (state.part === 'este') === (+el.getAttribute('x') > 50))));
@@ -851,10 +934,10 @@ function panelOverview() {
   <ul class="zones">${ORDER.map(id => { const z = ZONES[id]; return `<li data-act="zone" data-z="${id}" role="button" tabindex="0"><i class="dot" style="--c:${z.color}"></i><div class="zn"><b>${z.name}</b><small>${z.sub}</small></div><span class="price">${fmt(z.price)}</span></li>`; }).join('')}</ul>`);
 }
 function panelPick(id) {
-  const z = ZONES[id], av = id === 'platinum' ? '#4D7FE6' : z.color;
+  const z = ZONES[id], av = '#' + SEAT_AV[id].getHexString();
   showSheet(`<div class="row"><button class="back" data-act="home">${ICON_BACK}Zonas</button><span class="price">${fmt(z.price)}</span></div>
   <h2>${z.name}</h2><p class="lead">Toca la silla que quieras</p>
-  <div class="legend"><span><i style="background:${av}"></i>Disponible</span><span><i style="background:#1A1D22"></i>Ocupada</span><span><i style="background:var(--green)"></i>Tu silla</span></div>`);
+  <div class="legend"><span><i style="background:${av}"></i>Disponible</span><span><i style="background:#3A3F47"></i>Ocupada</span><span><i style="background:var(--green)"></i>Tu silla</span></div>`);
 }
 const seatLabel = s => `${ZONES[s.zone].name} · Fila ${s.rowLabel} · Silla ${s.num}`;
 function panelSeated(s) {
@@ -911,7 +994,7 @@ function applyGyro() {
 function selectZone(id, part) {
   const z = ZONES[id];
   state.zone = id; state.part = part || (id==='preferencia' ? 'este' : null); state.qty = 2;
-  clearSeat(); hideSheet(); gyro.on = false;
+  clearHover(); clearSeat(); hideSheet(); gyro.on = false;
   for (const k of ['platinum','butaca']) paintSeats(k, k === id);
   look.focus = id; look.ga = z.kind === 'ga'; updateMini();
   if (z.kind === 'seat') { state.view = 'zone'; flyToView(zoneView(id), 2.4, () => panelPick(id)); }
@@ -926,8 +1009,8 @@ function selectSeat(s, after) {
   selectSeatVisual(s); hideSheet();
   flyToSeat(s, () => { look.focus = null; paintSeats(s.zone, false); panelSeated(s); }, after);
 }
-function changeSeat() { clearSeat(); hideSheet(); gyro.on = false; look.focus = state.zone; state.view = 'zone'; paintSeats(state.zone, true); flyToView(zoneView(state.zone), 2.4, () => panelPick(state.zone)); }
-function goHome() { clearSeat(); hideSheet(); gyro.on = false; look.focus = null; look.ga = false; state.view = 'overview'; paintSeats('platinum', false); paintSeats('butaca', false); updateMini(); flyToView(overviewView(), 2.6, () => panelOverview()); }
+function changeSeat() { clearHover(); clearSeat(); hideSheet(); gyro.on = false; look.focus = state.zone; state.view = 'zone'; paintSeats(state.zone, true); flyToView(zoneView(state.zone), 2.4, () => panelPick(state.zone)); }
+function goHome() { clearHover(); clearSeat(); hideSheet(); gyro.on = false; look.focus = null; look.ga = false; state.view = 'overview'; paintSeats('platinum', false); paintSeats('butaca', false); updateMini(); flyToView(overviewView(), 2.6, () => panelOverview()); }
 const ticketWrap = document.getElementById('ticketWrap');
 function buy() {
   const z = ZONES[state.zone], s = state.view==='seated' ? state.seat : null;
@@ -961,6 +1044,7 @@ const raycaster = new THREE.Raycaster();
 canvas.addEventListener('pointerdown', e => { if (REC) return; canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x:e.clientX, y:e.clientY }); if (pointers.size === 1) moved = 0;
   if (pointers.size === 2) { const [a,b] = [...pointers.values()]; pinchD = Math.hypot(a.x-b.x, a.y-b.y); } cam.last = performance.now(); });
 canvas.addEventListener('pointermove', e => {
+  if (!pointers.size && e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.dirty = true; }
   const p = pointers.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; cam.last = performance.now();
   if (pointers.size === 2) { const [a,b] = [...pointers.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y); if (pinchD > 0 && cam.mode === 'orbit') zoom(pinchD / d); pinchD = d; moved += 99; return; }
@@ -971,18 +1055,28 @@ canvas.addEventListener('pointermove', e => {
     cam.dyaw = clamp(cam.dyaw + dx * .0038, -1.8, 1.8); cam.dpitch = clamp(cam.dpitch + dy * .0034, -.6 - cam.base.pitch, .8 - cam.base.pitch);
   }
 });
-canvas.addEventListener('pointerup', e => { if (!pointers.has(e.pointerId)) return; const single = pointers.size === 1; pointers.delete(e.pointerId); if (single && moved < 8) tap(e.clientX, e.clientY); if (pointers.size < 2) pinchD = 0; });
+canvas.addEventListener('pointerup', e => { if (!pointers.has(e.pointerId)) return; const single = pointers.size === 1; pointers.delete(e.pointerId); if (single && moved < 8) tap(e.clientX, e.clientY, e.pointerType); if (pointers.size < 2) pinchD = 0; });
 canvas.addEventListener('pointercancel', e => pointers.delete(e.pointerId));
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !REC) clearHover(); });
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (cam.mode === 'orbit') zoom(1 + e.deltaY * .0012); cam.last = performance.now(); }, { passive:false });
 function zoom(f) { const r0 = cam.lim.r0; cam.r = clamp(cam.r * f, r0 * cam.lim.r[0], r0 * cam.lim.r[1]); }
 function zoneAt(x, y) { raycaster.setFromCamera(new THREE.Vector2(x/innerWidth*2-1, -(y/innerHeight)*2+1), camera); const hit = raycaster.intersectObjects(pickMeshes, false)[0]; return hit ? hit.object.userData : null; }
 const proj = new V3();
 function toScreen(p) { proj.copy(p).project(camera); return { x:(proj.x+1)/2*innerWidth, y:(1-proj.y)/2*innerHeight, z:proj.z }; }
-function seatAt(x, y) { let best = null, bd = 1e12; for (const s of seatsByZone[state.zone]) { if (s.occ) continue; const q = toScreen(s.pos.clone().setY(s.pos.y + .5)); if (q.z > 1) continue; const d = (q.x-x)**2 + (q.y-y)**2; if (d < bd) { bd = d; best = s; } } return bd < 60*60 ? best : null; }
-function tap(x, y) {
-  if (cam.mode === 'fly') return;
-  if (state.view === 'overview') { const z = zoneAt(x, y); if (z) selectZone(z.zone, z.part); }
-  else if (state.view === 'zone') { const s = seatAt(x, y); if (s) return selectSeat(s); const z = zoneAt(x, y); if (z && z.zone !== state.zone) selectZone(z.zone, z.part); }
+function seatNear(x, y, rad, withOcc) { let best = null, bd = 1e12; const t = new V3(); for (const s of seatsByZone[state.zone]) { if (s.occ && !withOcc) continue; t.copy(s.pos); t.y += .5; const q = toScreen(t); if (q.z > 1) continue; const d = (q.x-x)**2 + (q.y-y)**2; if (d < bd) { bd = d; best = s; } } return bd < rad*rad ? best : null; }
+let choosing = false;
+function chooseSeat(s, delay) { if (choosing) return; choosing = true; setSeatHover(s); setTimeout(() => { choosing = false; setSeatHover(null); selectSeat(s); }, delay); }
+function tap(x, y, type) {
+  if (cam.mode === 'fly' || choosing) return;
+  const touch = type !== 'mouse';
+  if (state.view === 'overview') {
+    const z = zoneAt(x, y); if (!z) { setZoneHover(null); return; }
+    if (touch && !(HOVER.zone === z.zone && (HOVER.part || null) === (z.part || null))) { setZoneHover(z, true); return; }
+    setZoneHover(null); selectZone(z.zone, z.part);
+  } else if (state.view === 'zone') {
+    const s = seatNear(x, y, 60, false); if (s) return chooseSeat(s, touch ? 650 : 220);
+    const z = zoneAt(x, y); if (z && z.zone !== state.zone) { setSeatHover(null); selectZone(z.zone, z.part); }
+  }
 }
 
 /* ================= tamaño y desplazamiento por el panel ================= */
@@ -1050,6 +1144,7 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; T0 += dt; U.time.value = T0;
   if (cam.mode === 'fly') { if (evalFly(cam.fly, now)) { const cb = cam.fly.done; cam.fly = null; cb && cb(); } }
   if (cam.mode === 'orbit') {
+    if (HOVER.zone) cam.last = now;
     if (state.view === 'overview' && now - cam.last > 3500) cam.az += dt * .055;
     if (state.view === 'overview') cam.home = cam.az;
     orbitPos(cam, cam.pos); const a = anglesTo(cam.pos, cam.target); cam.yaw = a.yaw; cam.pitch = a.pitch;
@@ -1059,9 +1154,10 @@ function frame(now) {
   }
   camera.position.copy(cam.pos); camera.rotation.set(cam.pitch, cam.yaw, 0, 'YXZ'); camera.fov = cam.fov;
   updateOffset(dt);
-  updateZoneColors(1 - Math.exp(-dt * 4));
+  if (mouse.dirty) { mouse.dirty = false; hoverAt(mouse.x, mouse.y); }
+  updateZoneColors(dt); updateTags();
   updateWalker(dt); updateMovers(T0);
-  if (sel.visible) { const p = (T0*1.2) % 1; selRing.scale.setScalar(1 + p*.9); selRing.material.opacity = .85*(1-p); }
+  if (sel.visible) { const pl = .5 + .5*Math.sin(T0*4); selMat.emissiveIntensity = .4 + .45*pl; selLight.intensity = 1.4 + 1.4*pl; const p = (T0*1.2) % 1; selRing.scale.setScalar(1 + p*.9); selRing.material.opacity = .85*(1-p); }
   if (T0 - ledT > 1/20) { drawLED(T0); ledT = T0; }
   const seated = cam.mode === 'look' || (cam.mode === 'fly' && cam.fly && seatedEye && cam.pos.distanceTo(seatedEye) < 1.5);
   dofPass.uniforms.uAmt.value += ((seated ? 1 : 0) - dofPass.uniforms.uAmt.value) * Math.min(1, dt*3);
@@ -1074,25 +1170,38 @@ function frame(now) {
 /* ================= modo grabación ================= */
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function tapFx(x, y) { const d = document.createElement('div'); d.className = 'tap'; d.style.left = x+'px'; d.style.top = y+'px'; document.getElementById('tapfx').appendChild(d); setTimeout(() => d.remove(), 900); }
+const finger = document.getElementById('finger');
+async function fingerTo(p, ms=520) { const q = p.isVector3 ? toScreen(p) : p; finger.style.left = q.x + 'px'; finger.style.top = q.y + 'px'; finger.classList.add('on'); await wait(ms); }
+async function press() { finger.classList.add('press'); tapFx(parseFloat(finger.style.left), parseFloat(finger.style.top)); await wait(140); finger.classList.remove('press'); }
+const seatPt = s => s.pos.clone().setY(s.pos.y + .55);
 async function recordRun() {
   document.body.classList.add('rec');
-  await wait(3000);
-  let q = toScreen(new V3(0, .5, 12)); tapFx(q.x, q.y); await wait(260);
+  finger.style.transition = 'none'; finger.style.left = (innerWidth*.62) + 'px'; finger.style.top = (innerHeight*.5) + 'px'; finger.offsetWidth; finger.style.transition = '';
+  await wait(1900);
+  cam.last = performance.now() + 1e9;
+  for (const [z, part] of [['preferencia','este'], ['general', null]]) { await fingerTo(ZPOINT[zkey(z, part)]); setZoneHover({ zone:z, part }); await wait(620); }
+  await fingerTo(ZPOINT['platinum|']); setZoneHover({ zone:'platinum' }); await wait(480);
+  await press(); setZoneHover(null); finger.classList.remove('on');
+  cam.last = performance.now();
   selectZone('platinum');
-  await wait(2400 + 380);
-  q = toScreen(DEMO_SEAT.pos.clone().setY(.6)); tapFx(q.x, q.y); await wait(260);
+  await wait(2400 + 250);
+  for (const s of [findSeat('platinum','D',28), findSeat('platinum','C',41)]) { await fingerTo(seatPt(s)); setSeatHover(s); await wait(480); }
+  await fingerTo(seatPt(DEMO_SEAT)); setSeatHover(DEMO_SEAT); await wait(380);
+  await press(); await wait(320); finger.classList.remove('on');
+  setSeatHover(null);
   walker.z = -30; walker.dir = 1; walker.speed = 1.6;
   let seatedDone; const seatedP = new Promise(r => seatedDone = r);
   selectSeat(DEMO_SEAT, seatedDone);
   await seatedP;
-  cam.track = () => new V3(0, CW.h + 1.3, walker.z); await wait(2300); cam.track = null; cam.base = { yaw:cam.yaw, pitch:cam.pitch }; cam.dyaw = 0; cam.dpitch = 0;
-  await wait(250);
-  const btn = sheet.querySelector('[data-act=buy]'); const r = btn.getBoundingClientRect(); tapFx(r.left + r.width/2, r.top + r.height/2); await wait(260);
-  buy();
+  cam.track = () => new V3(0, CW.h + 1.3, walker.z); await wait(2000); cam.track = null; cam.base = { yaw:cam.yaw, pitch:cam.pitch }; cam.dyaw = 0; cam.dpitch = 0;
+  const btn = sheet.querySelector('[data-act=buy]'); const r = btn.getBoundingClientRect();
+  finger.style.transition = 'none'; finger.style.left = (r.left + r.width/2 + 40) + 'px'; finger.style.top = (r.top - 60) + 'px'; finger.offsetWidth; finger.style.transition = '';
+  await fingerTo({ x:r.left + r.width/2, y:r.top + r.height/2 }, 450); await press(); await wait(120);
+  buy(); finger.classList.remove('on');
 }
 
 /* ================= inicio ================= */
-window.__demo = { state, cam, selectZone, selectSeat, findSeat, goHome, buy, DEMO_SEAT, walker, people, renderer, composer, rt, scene, camera, dofPass, bloom };
+window.__demo = { state, cam, selectZone, selectSeat, findSeat, goHome, buy, DEMO_SEAT, walker, people, renderer, composer, rt, scene, camera, dofPass, bloom, setZoneHover, setSeatHover, seatsByZone };
 (async () => {
   try { await Promise.race([Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.load('italic 40px "Instrument Serif"')]), wait(2500)]); } catch(e){}
   await Promise.race([assetsReady, wait(8000)]);
@@ -1110,6 +1219,9 @@ window.__demo = { state, cam, selectZone, selectSeat, findSeat, goHome, buy, DEM
     if (SHOT === 'ticket') buy();
     if (SHOT === 'butaca') { selectZone('butaca'); await W(400); selectSeat(findSeat('butaca','H',30)); }
     if (['preferencia','general','frente'].includes(SHOT)) selectZone(SHOT, SHOT === 'preferencia' ? 'este' : null);
+    if (SHOT === 'hoverzone') { await W(300); cam.last = 1e12; setZoneHover({ zone:'platinum' }); }
+    if (SHOT === 'hoverzonetouch') { await W(300); cam.last = 1e12; setZoneHover({ zone:'preferencia', part:'este' }, true); }
+    if (SHOT === 'hoverseat') { selectZone('platinum'); await W(500); setSeatHover(DEMO_SEAT); }
   }
 })();
 </script>
