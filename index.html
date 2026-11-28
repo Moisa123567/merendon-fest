@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MERENDÓN FEST · Escoge tu silla y mira tu vista</title>
+<meta name="description" content="Escoge tu zona y tu silla en el Estadio Morazán en 3D y mira cómo vas a ver la tarima antes de comprar. Demo por Excelente HN, venta ficticia.">
+<meta property="og:title" content="MERENDÓN FEST · Mira tu vista antes de comprar">
+<meta property="og:description" content="Toca una silla y la cámara se sienta ahí. Demo por Excelente HN, venta ficticia.">
+<meta property="og:image" content="https://moisa123567.github.io/merendon-fest/og.jpg">
+<meta property="og:url" content="https://moisa123567.github.io/merendon-fest/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#041B29">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#041B29;--sheet:#05202F;--line:rgba(226,226,226,.11);--txt:#fff;--muted:#93A7B6;--soft:#E2E2E2;--green:#7ED957}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--txt);font-family:Archivo,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 18px 0;pointer-events:none;text-shadow:0 1px 14px rgba(2,10,16,.55)}
+.ev-name{font-weight:800;font-stretch:118%;font-size:17px;letter-spacing:.03em;line-height:1}
+.ev-name em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-stretch:100%;font-size:20px;letter-spacing:0;margin-left:2px}
+.ev-meta{white-space:nowrap;font-size:12.5px;color:var(--soft);opacity:.75;margin-top:6px}
+.demo-tag{font-size:10.5px;line-height:1.35;color:var(--soft);opacity:.55;text-align:right;max-width:130px;padding-top:2px}
+
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--sheet);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -24px 60px rgba(1,8,13,.45);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s;z-index:5}
+.sheet.hidden{transform:translateY(calc(100% + 30px));opacity:.0;pointer-events:none}
+.grab{width:36px;height:4px;border-radius:4px;background:rgba(226,226,226,.18);margin:0 auto 14px}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.hint{font-size:13px;color:var(--muted)}
+.zones{list-style:none;margin:0;padding:0}
+.zones li{display:grid;grid-template-columns:14px 1fr auto;align-items:center;gap:14px;min-height:50px;border-bottom:1px solid var(--line);cursor:pointer}
+.zones li:last-child{border-bottom:0}
+.zones li:active{opacity:.6}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.zn b{display:block;font-size:16px;font-weight:600}
+.zn small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.price{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft);min-height:44px;padding:0 4px 0 0}
+.back svg{width:18px;height:18px}
+.lead{margin:4px 0 14px;font-size:15px;color:var(--soft)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);padding-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+.eyebrow{font-size:15px;font-weight:600;color:#fff;margin:2px 0 6px}
+.view-title{font-size:27px;font-weight:700;letter-spacing:-.015em;line-height:1.1;margin:0}
+.view-title em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:33px;letter-spacing:0}
+.meta{display:flex;gap:16px;align-items:baseline;margin:10px 0 16px;color:var(--muted);font-size:13.5px}
+.meta .price{color:#fff;font-size:18px}
+.drag{display:inline-flex;align-items:center;gap:6px}
+.drag svg{width:15px;height:15px}
+.actions{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}
+.btn{min-height:52px;border-radius:14px;font-weight:700;font-size:15.5px;padding:0 16px}
+.btn.primary{background:#fff;color:var(--navy)}
+.btn.ghost{border:1px solid rgba(226,226,226,.22);color:#fff;font-weight:600}
+.btn:active{transform:scale(.98)}
+
+.qty{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px;margin:4px 0 14px}
+.qty .lbl{font-size:14px;color:var(--soft)}
+.qty .ctl{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:11px;background:rgba(226,226,226,.07);font-size:22px;line-height:1}
+.qty output{min-width:34px;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.ticket-wrap{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(2,13,20,.72);padding:24px}
+.ticket-wrap[hidden]{display:none}
+.ticket{width:min(340px,88vw);background:#F2F4F5;color:var(--navy);border-radius:18px;overflow:hidden;animation:tin .6s cubic-bezier(.2,.85,.25,1) both;
+ -webkit-mask:radial-gradient(circle 11px at 0 var(--perf,200px),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% var(--perf,200px),#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 11px at 0 var(--perf,200px),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% var(--perf,200px),#0000 98%,#000) right/51% 100% no-repeat}
+@keyframes tin{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:none}}
+.t-head{background:var(--navy);color:#fff;padding:20px 22px 18px}
+.t-kick{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.t-title{font-weight:800;font-stretch:118%;font-size:27px;line-height:1;margin-top:10px}
+.t-title em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-stretch:100%;font-size:31px}
+.t-sub{font-size:13px;color:#C6D2DA;margin-top:9px;line-height:1.4}
+.t-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:10px;padding:18px 22px 16px}
+.t-grid small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5E7280;margin-bottom:4px}
+.t-grid b{font-size:19px;font-weight:700;white-space:nowrap}
+.t-perf{border-top:2px dashed #C9D2D8;margin:0 18px}
+.t-foot{display:flex;gap:16px;align-items:center;padding:18px 22px 22px}
+.t-foot canvas{width:96px;height:96px;image-rendering:pixelated;flex:none}
+.t-code small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5E7280}
+.t-code b{display:block;font-size:15px;font-weight:700;letter-spacing:.04em;margin:3px 0 10px;font-variant-numeric:tabular-nums}
+.t-demo{display:inline-block;font-size:11.5px;font-weight:600;color:#33505F;border:1px solid #C9D2D8;border-radius:6px;padding:4px 7px}
+.ticket-wrap .btn{width:min(340px,88vw);animation:fade .5s .25s both}
+
+#tapfx{position:fixed;left:0;top:0;width:0;height:0;z-index:30;pointer-events:none}
+.tap{position:fixed;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(255,255,255,.22);animation:tap .75s ease-out forwards}
+@keyframes tap{0%{transform:scale(.35);opacity:0}25%{opacity:1}100%{transform:scale(1.35);opacity:0}}
+
+.loader{position:fixed;inset:0;z-index:40;background:var(--navy);display:flex;align-items:center;justify-content:center;transition:opacity .7s}
+.loader.out{opacity:0;pointer-events:none}
+.loader div{font-weight:800;font-stretch:118%;font-size:22px;letter-spacing:.03em;opacity:.9}
+.loader em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-stretch:100%;font-size:26px}
+
+body.rec #c, body.rec .sheet, body.rec .ticket-wrap{pointer-events:none}
+body.rec{cursor:none}
+
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+ .sheet{left:24px;right:auto;bottom:24px;width:390px;margin:0;border:1px solid var(--line);border-radius:20px;padding:10px 22px 20px}
+ .sheet.hidden{transform:translateY(calc(100% + 60px))}
+ .top{padding:22px 26px 0}
+ .ev-name{font-size:20px}.ev-name em{font-size:23px}
+ .demo-tag{max-width:none;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){.fade,.ticket,.tap{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Estadio Francisco Morazán en 3D. Toca una zona para escogerla."></canvas>
+
+<header class="top">
+  <div>
+    <div class="ev-name">MERENDÓN <em>FEST</em></div>
+    <div class="ev-meta">Sáb 13 de marzo · Estadio Morazán</div>
+  </div>
+  <div class="demo-tag">Demo por Excelente HN · venta ficticia</div>
+</header>
+
+<section class="sheet hidden" id="sheet" aria-live="polite"><div class="grab"></div><div id="sheetIn"></div></section>
+<div class="ticket-wrap" id="ticketWrap" hidden></div>
+<div id="tapfx"></div>
+<div class="loader" id="loader"><div>MERENDÓN <em>FEST</em></div></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const V3 = THREE.Vector3;
+const REC = location.hash === '#grabar';
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const PI = Math.PI;
+const clamp = THREE.MathUtils.clamp;
+let seed = 20260313;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const fmt = n => 'L ' + n.toLocaleString('en-US');
+const LET = 'ABCDEFGHIJKLMNOP';
+
+/* ---------------- zonas ---------------- */
+const ZONES = {
+  frente:      { name:'Zona Frente', sub:'De pie, pegado a la tarima', price:5900, kind:'ga',   color:'#6FB2DA', door:'1' },
+  platinum:    { name:'Platinum',    sub:'Silla numerada en cancha',   price:3900, kind:'seat', color:'#C3D4E2', door:'1' },
+  butaca:      { name:'Butaca',      sub:'Silla numerada, gradería oeste', price:2600, kind:'seat', color:'#4F93BF', door:'3' },
+  preferencia: { name:'Preferencia', sub:'Graderías este y oeste',     price:1900, kind:'ga',   color:'#2F6F95', door:'6' },
+  general:     { name:'General',     sub:'Gradería sur',               price:1500, kind:'ga',   color:'#71889A', door:'8' },
+};
+const ORDER = ['frente','platinum','butaca','preferencia','general'];
+const GREEN = new THREE.Color('#7ED957');
+const PART_LABEL = { este:'Gradería este', oeste:'Gradería oeste' };
+
+/* ---------------- renderer ---------------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.75 : 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.35;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#041B29');
+scene.fog = new THREE.FogExp2('#06202F', 0.0016);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 5000);
+
+const box = (w,h,d,x=0,y=0,z=0) => new THREE.BoxGeometry(w,h,d).translate(x,y,z);
+const merge = gs => mergeGeometries(gs.map(g => g.index ? g.toNonIndexed() : g));
+const std = (color, o={}) => new THREE.MeshStandardMaterial({ color, roughness:.9, metalness:0, ...o });
+const basic = (color, o={}) => new THREE.MeshBasicMaterial({ color, toneMapped:false, ...o });
+function add(geo, mat, {cast=true, receive=true}={}) { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = receive; scene.add(m); return m; }
+
+/* ---------------- cielo, estrellas, montañas, ciudad ---------------- */
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false,
+  vertexShader:`varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`varying vec3 vP; void main(){ float h=vP.y;
+    vec3 hor=vec3(.062,.19,.26), mid=vec3(.016,.106,.161), top=vec3(.006,.04,.066);
+    vec3 c=mix(hor,mid,smoothstep(-.02,.2,h)); c=mix(c,top,smoothstep(.2,.95,h)); gl_FragColor=vec4(c,1.); }`
+})));
+function starField(n, size, op) {
+  const p = [];
+  for (let i=0;i<n;i++){ const a=rnd()*PI*2, y=.1+Math.pow(rnd(),.7)*.9, r=Math.sqrt(1-y*y); p.push(Math.sin(a)*r*2600, y*2600, Math.cos(a)*r*2600); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p,3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color:'#D6E6F0', size, sizeAttenuation:false, transparent:true, opacity:op, fog:false, depthWrite:false }));
+  scene.add(pts); return pts;
+}
+starField(1400, 1.3, .7); starField(160, 2.2, .9);
+
+const ridgeW = a => { let d = ((a - (PI + .45)) % (2*PI) + 3*PI) % (2*PI) - PI; return Math.exp(-(d*d)/(2*.85*.85)); };
+function ridge(R, base, amp, color, s) {
+  const N = 300, pos = [], idx = [];
+  for (let i=0;i<=N;i++){
+    const a = i/N*PI*2, w = ridgeW(a);
+    const n = Math.sin(a*7+s)*.5 + Math.sin(a*13+s*2)*.3 + Math.sin(a*31+s*3)*.2;
+    const h = base + w*amp + n*(8 + w*amp*.22);
+    pos.push(Math.sin(a)*R, -20, Math.cos(a)*R, Math.sin(a)*R, h, Math.cos(a)*R);
+    if (i<N){ const k=i*2; idx.push(k,k+1,k+2, k+1,k+3,k+2); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx);
+  scene.add(new THREE.Mesh(g, basic(color, { fog:false, side:THREE.DoubleSide })));
+}
+ridge(1700, 50, 330, '#0B2738', 1.7);
+ridge(1050, 18, 190, '#061925', 4.1);
+{ // luces de la ciudad
+  const p=[], q=[];
+  for (let i=0;i<1100;i++){ const a=rnd()*PI*2; if (ridgeW(a)>.35) continue; const r=330+rnd()*620; (rnd()<.8?p:q).push(Math.sin(a)*r, .5+rnd()*5, Math.cos(a)*r); }
+  for (const [arr,col,sz] of [[p,'#FFB774',1.6],[q,'#DDEBF5',1.4]]) {
+    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr,3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:col, size:sz, sizeAttenuation:false, transparent:true, opacity:.75, fog:false, depthWrite:false })));
+  }
+}
+
+/* ---------------- luces ---------------- */
+scene.add(new THREE.HemisphereLight('#8DB2CF', '#0E1D27', 1.9));
+const moon = new THREE.DirectionalLight('#C6DBEC', 1.7);
+moon.position.set(-110, 190, 120);
+moon.castShadow = true;
+moon.shadow.mapSize.set(TOUCH ? 1536 : 2048, TOUCH ? 1536 : 2048);
+Object.assign(moon.shadow.camera, { left:-105, right:105, top:105, bottom:-105, near:50, far:520 });
+moon.shadow.bias = -0.0004; moon.shadow.normalBias = .35;
+scene.add(moon);
+function spot(color, inten, from, to, angle) {
+  const s = new THREE.SpotLight(color, inten, 0, angle, .85, 0);
+  s.position.copy(from); s.target.position.copy(to); scene.add(s, s.target); return s;
+}
+spot('#FFE4C2', 4.2, new V3(0,18,-37), new V3(0,0,-23), .42);
+spot('#86C6FF', 2.6, new V3(-13,17.5,-37), new V3(-6,0,-28), .38);
+spot('#FFB36A', 2.6, new V3(13,17.5,-37), new V3(6,0,-28), .38);
+
+/* ---------------- suelo y cancha ---------------- */
+add(new THREE.PlaneGeometry(7000,7000).rotateX(-PI/2).translate(0,-.05,0), std('#091A24'), {cast:false});
+add(new THREE.PlaneGeometry(82,122).rotateX(-PI/2), std('#10212B'), {cast:false});
+{
+  const cv = document.createElement('canvas'); cv.width = 680; cv.height = 1050; const c = cv.getContext('2d');
+  for (let i=0;i<14;i++){ c.fillStyle = i%2 ? '#22362F' : '#1F322C'; c.fillRect(0, i*75, 680, 75); }
+  c.strokeStyle = 'rgba(226,236,232,.32)'; c.lineWidth = 4;
+  c.strokeRect(10,10,660,1030); c.beginPath(); c.moveTo(10,525); c.lineTo(670,525); c.stroke();
+  c.beginPath(); c.arc(340,525,92,0,PI*2); c.stroke();
+  c.strokeRect(138,10,404,165); c.strokeRect(138,875,404,165); c.strokeRect(248,10,184,55); c.strokeRect(248,985,184,55);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  add(new THREE.PlaneGeometry(68,105).rotateX(-PI/2).translate(0,.02,0), std('#ffffff', { map:t }), {cast:false});
+}
+
+/* ---------------- graderías ---------------- */
+const D = .85, RISE = .42, BASE = 1.1, ROWS = 16, SP = .62;
+const rowH = r => BASE + (r+1)*RISE;
+const ST = {
+  west:{ o:new V3(-40,0,0), th:-PI/2 }, east:{ o:new V3(40,0,0), th:PI/2 },
+  south:{ o:new V3(0,0,60), th:0 },    north:{ o:new V3(0,0,-60), th:PI }
+};
+const toW = (st,a,y,zp) => { const c=Math.cos(st.th), s=Math.sin(st.th); return new V3(st.o.x + a*c + zp*s, y, st.o.z - a*s + zp*c); };
+const fwdOf = st => new V3(-Math.sin(st.th), 0, -Math.cos(st.th));
+function stepsGeo(st, a0, a1) {
+  const gs = [];
+  for (let r=0;r<ROWS;r++){ const h=rowH(r); gs.push(box(a1-a0, h, D, (a0+a1)/2, h/2, r*D + D/2)); }
+  const g = merge(gs); g.rotateY(st.th); g.translate(st.o.x, 0, st.o.z); return g;
+}
+function standSeats(st, a0, a1, zone, extra={}) {
+  const out = [], f = fwdOf(st);
+  for (let r=0;r<ROWS;r++){
+    let a = a0 + .7, k = 0, num = 0;
+    while (a < a1 - .5) {
+      out.push({ zone, row:r, rowLabel:LET[r], num:++num, pos:toW(st,a,rowH(r),r*D+.42), fwd:f, rotY:st.th, ...extra });
+      a += SP; if (++k % 16 === 0) a += 1.0;
+    }
+  }
+  return out;
+}
+const CORNERS = [
+  { c:new V3(-30,0,50), ps:1.5*PI }, { c:new V3(30,0,50), ps:0 },
+  { c:new V3(30,0,-50), ps:.5*PI },  { c:new V3(-30,0,-50), ps:PI }
+];
+function cornerGeo(cn) {
+  const pts = [new THREE.Vector2(10,0)];
+  for (let r=0;r<ROWS;r++){ const h=rowH(r); pts.push(new THREE.Vector2(10+r*D,h), new THREE.Vector2(10+(r+1)*D,h)); }
+  pts.push(new THREE.Vector2(10+ROWS*D,0));
+  const g = new THREE.LatheGeometry(pts, 30, cn.ps, PI/2).toNonIndexed(); g.computeVertexNormals(); g.translate(cn.c.x,0,cn.c.z); return g;
+}
+function cornerSeats(cn) {
+  const out = [];
+  for (let r=0;r<ROWS;r++){
+    const rho = 10 + r*D + .42, n = Math.floor(rho*PI/2/SP);
+    for (let k=0;k<n;k++){ const phi = cn.ps + (k+.5)/n*PI/2;
+      out.push({ zone:'neutral', row:r, num:k+1, pos:new V3(cn.c.x + rho*Math.sin(phi), rowH(r), cn.c.z + rho*Math.cos(phi)), fwd:new V3(-Math.sin(phi),0,-Math.cos(phi)), rotY:phi }); }
+  }
+  return out;
+}
+
+const zoneMats = {};       // material de escalones / piso por zona
+const zoneBase = {};       // color base de escalones
+const pickMeshes = [];
+function zoneStepMat(id) {
+  if (!zoneMats[id]) { const c = new THREE.Color(ZONES[id].color).multiplyScalar(.62); zoneBase[id] = c; zoneMats[id] = std(c.clone()); }
+  return zoneMats[id];
+}
+const NEUTRAL_MAT = std('#1C2E3A', { side:THREE.DoubleSide });
+function pickable(mesh, zone, part) { mesh.userData = { zone, part }; pickMeshes.push(mesh); return mesh; }
+
+pickable(add(stepsGeo(ST.west, -50, 0), zoneStepMat('butaca')), 'butaca');
+pickable(add(stepsGeo(ST.west, 0, 50), zoneStepMat('preferencia')), 'preferencia', 'oeste');
+pickable(add(stepsGeo(ST.east, -50, 50), zoneStepMat('preferencia')), 'preferencia', 'este');
+pickable(add(stepsGeo(ST.south, -30, 30), zoneStepMat('general')), 'general');
+add(stepsGeo(ST.north, -30, 30), NEUTRAL_MAT);
+for (const cn of CORNERS) add(cornerGeo(cn), NEUTRAL_MAT);
+
+// barandas de luz en lo alto de cada gradería
+const railMat = basic('#5F8399');
+for (const [st,a0,a1] of [[ST.west,-50,50],[ST.east,-50,50],[ST.south,-30,30],[ST.north,-30,30]]) {
+  const g = box(a1-a0, .12, .12, (a0+a1)/2, rowH(ROWS-1)+.95, ROWS*D-.1); g.rotateY(st.th); g.translate(st.o.x,0,st.o.z);
+  add(g, railMat, {cast:false, receive:false});
+}
+
+// techo gradería oeste
+{
+  const roofMat = std('#0E202B', { roughness:.75 });
+  const roof = add(box(14.2, .35, 104, 0, 0, 0), roofMat); roof.position.set(-48.6, 15.4, 0); roof.rotation.z = -.05;
+  add(box(.25, .25, 104, -41.6, 15.75, 0), basic('#9CC2D8'), {cast:false, receive:false});
+  const cols = [];
+  for (let z=-48; z<=48.1; z+=12) cols.push(box(.5, 16, .5, -55.2, 8, z));
+  add(merge(cols), std('#14262F'));
+}
+// torres de luz
+{
+  const poles = [], heads = [];
+  for (const [x,z] of [[-52,-74],[52,-74],[-52,74],[52,74]]) {
+    poles.push(box(1, 44, 1, x, 22, z));
+    const h = box(8, 3.6, .5); h.rotateX(-.45); h.rotateY(Math.atan2(-x, -z)); h.translate(x, 45, z); heads.push(h);
+  }
+  add(merge(poles), std('#1A2C37'));
+  add(merge(heads), basic('#CFDDE6'), {cast:false, receive:false});
+}
+
+/* ---------------- tarima ---------------- */
+const stageZ = -42;
+add(box(30, 2.4, 12, 0, 1.2, stageZ), std('#0D161C', { roughness:.6 }));
+add(box(9, 2.4, 10, -19.5, 1.2, stageZ-.5), std('#0D161C'));
+add(box(9, 2.4, 10, 19.5, 1.2, stageZ-.5), std('#0D161C'));
+add(box(30, .12, .12, 0, 2.42, -36.02), basic('#FFE2BC'), {cast:false, receive:false});
+add(box(34, 20, .4, 0, 10, -48.4), std('#060D12'));
+{
+  const tm = std('#5C6B76', { roughness:.45, metalness:.6 }), parts = [];
+  for (const x of [-15.5, 15.5]) for (const z of [-36.6, -47.4]) parts.push(box(.55, 18.5, .55, x, 9.25, z));
+  for (const z of [-36.6, -47.4]) parts.push(box(31.6, .55, .55, 0, 18.5, z));
+  for (const x of [-15.5, 15.5]) parts.push(box(.55, .55, 11.4, x, 18.5, stageZ));
+  for (let x=-14; x<=14.1; x+=4) parts.push(box(.2, .2, 11, x, 18.5, stageZ));
+  for (const x of [-21.5, 21.5]) { parts.push(box(.45, 16, .45, x-3.7, 8, -38.6), box(.45, 16, .45, x+3.7, 8, -38.6), box(7.8, .45, .45, x, 15.8, -38.6)); }
+  add(merge(parts), tm);
+  // focos sobre el truss
+  const fx = [];
+  for (let x=-13; x<=13.1; x+=3.25) fx.push(box(.7, .9, .7, x, 17.75, -36.9));
+  add(merge(fx), std('#11191F'));
+  // bocinas colgadas
+  const spk = [];
+  for (const x of [-17.2, 17.2]) for (let i=0;i<9;i++){ const g = box(1.25, .48, .9); g.rotateX(-i*.035); g.translate(x, 16.6 - i*.52, -36.3 + i*.03); spk.push(g); }
+  add(merge(spk), std('#0A1116', { roughness:.55 }));
+}
+// músicos en la tarima (siluetas tipo maqueta)
+{
+  const STAND = merge([box(.32,.84,.22, 0,.42,0), box(.42,.62,.27, 0,1.14,0), new THREE.IcosahedronGeometry(.125,1).translate(0,1.6,0)]);
+  const band = [[0,-38.6,1.06,'#D9E1E6'],[-5.5,-40.2,1,'#3E4C56'],[5.5,-40.2,1,'#3E4C56'],[-9,-43,1,'#33414A'],[0,-44.2,1,'#33414A',.8],[9,-43,1,'#33414A']];
+  for (const [x,z,sc,col,lift=0] of band) { const m = add(STAND.clone(), std(col, { roughness:.7 })); m.position.set(x, 2.4 + lift, z); m.scale.setScalar(sc); }
+  add(merge([box(4.2,.8,3.2, 0,2.8,-44.4), box(1.6,.9,.6, -9,2.85,-42.3), box(.05,1.5,.05, 0,3.15,-37.9), box(1.2,.35,.6, -3,2.58,-36.8), box(1.2,.35,.6, 3,2.58,-36.8), box(1.2,.35,.6, 0,2.58,-36.6)]), std('#121C22', { roughness:.6 }));
+  spot('#FFFFFF', 7, new V3(0, 18.2, -36.8), new V3(0, 2.4, -38.6), .09);
+}
+// pantallas LED
+function ledCanvas(w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return { cv, c:cv.getContext('2d'), t }; }
+const mainLED = ledCanvas(1024, 448), sideLED = ledCanvas(256, 352);
+add(new THREE.PlaneGeometry(20, 8.75).translate(0, 10.4, -47.9), basic('#ffffff', { map:mainLED.t }), {cast:false, receive:false});
+for (const x of [-21.5, 21.5]) {
+  const m = add(new THREE.PlaneGeometry(7, 9.6), basic('#ffffff', { map:sideLED.t }), {cast:false, receive:false});
+  m.position.set(x, 10.6, -38.4); m.rotation.y = -Math.sign(x)*.16;
+}
+function drawLED(t) {
+  const { c } = mainLED, W = 1024, H = 448;
+  c.fillStyle = '#03121B'; c.fillRect(0,0,W,H);
+  for (let i=0;i<12;i++){
+    const sp = (i%2 ? 1 : -1) * (40 + i*6);
+    const x = (((i*131 + t*sp) % (W+240)) + W+240) % (W+240) - 120;
+    const g = c.createLinearGradient(x-60,0,x+60,0);
+    const a = .10 + .07*Math.sin(t*1.7 + i);
+    g.addColorStop(0,'rgba(111,178,218,0)'); g.addColorStop(.5,`rgba(111,178,218,${a})`); g.addColorStop(1,'rgba(111,178,218,0)');
+    c.fillStyle = g; c.fillRect(x-60,0,120,H);
+  }
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#fff';
+  c.font = '800 150px Archivo'; try { c.fontStretch = 'semi-expanded'; } catch(e){}
+  c.fillText('MERENDÓN', W/2, 236);
+  try { c.fontStretch = 'normal'; } catch(e){}
+  c.font = 'italic 112px "Instrument Serif"'; c.fillText('FEST', W/2, 336);
+  c.font = '600 22px Archivo'; c.fillStyle = 'rgba(226,226,226,.75)';
+  c.fillText('S Á B A D O   1 3   D E   M A R Z O   ·   E S T A D I O   M O R A Z Á N', W/2, 404);
+  mainLED.t.needsUpdate = true;
+  const s = sideLED.c; s.fillStyle = '#03121B'; s.fillRect(0,0,256,352);
+  for (let i=0;i<9;i++){
+    const h = 60 + 200*Math.abs(Math.sin(t*2.2 + i*.9) * Math.sin(t*1.3 + i*1.7));
+    s.fillStyle = i%3===1 ? 'rgba(111,178,218,.9)' : 'rgba(235,242,246,.85)';
+    s.fillRect(18 + i*25, 320-h, 16, h);
+  }
+  s.fillStyle = 'rgba(226,226,226,.8)'; s.font = 'italic 46px "Instrument Serif"'; s.textAlign = 'center'; s.fillText('13 · 03', 128, 58);
+  sideLED.t.needsUpdate = true;
+}
+
+// haces de luz
+const beamGeo = new THREE.ConeGeometry(3.2, 62, 28, 1, true).translate(0, -31, 0);
+const beams = [];
+['#FFF1DC','#86C6FF','#FFB36A','#FFF1DC','#FFF1DC','#FFB36A','#86C6FF','#FFF1DC'].forEach((col, i) => {
+  const m = new THREE.Mesh(beamGeo, new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide, fog:false,
+    uniforms:{ uC:{ value:new THREE.Color(col) }, uA:{ value:.2 } },
+    vertexShader:`varying float vT; varying vec3 vN; varying vec3 vV;
+      void main(){ vT=-position.y/62.; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`uniform vec3 uC; uniform float uA; varying float vT; varying vec3 vN; varying vec3 vV;
+      void main(){ float e=pow(abs(dot(normalize(vN),normalize(vV))),1.6); float a=uA*e*pow(1.-vT,1.7); gl_FragColor=vec4(uC*a,a); }`
+  }));
+  const x = -12.2 + i*3.5; m.position.set(x, 17.6, -36.9);
+  m.userData = { x, ph:i*1.3, sp:.35 + (i%3)*.12 };
+  scene.add(m); beams.push(m);
+});
+
+/* ---------------- piso de zonas en cancha ---------------- */
+pickable(add(box(30, .08, 11, 0, .04, -29.5), zoneStepMat('frente'), {cast:false}), 'frente');
+add(merge([box(30, 1.1, .18, 0, .55, -35.4), box(30, 1.1, .14, 0, .55, -23.2), box(.14, 1.1, 12.2, -15, .55, -29.3), box(.14, 1.1, 12.2, 15, .55, -29.3)]), std('#2A3A45', { roughness:.6 }));
+// Platinum: tarima escalonada
+const PLAT = { rows:12, z0:-21, dz:1.0, rake:.18, h0:.3 };
+{
+  const gs = [];
+  for (let r=0;r<PLAT.rows;r++){ const h = PLAT.h0 + r*PLAT.rake; gs.push(box(25, h, PLAT.dz, 0, h/2, PLAT.z0 + r*PLAT.dz)); }
+  pickable(add(merge(gs), zoneStepMat('platinum')), 'platinum');
+}
+// torre de sonido (FOH)
+add(merge([box(6,.5,4.4,0,.25,6), box(4,1,1.2,0,1,6.4), box(6.6,.18,5,0,4,6), box(.18,3.8,.18,-3,1.9,3.9), box(.18,3.8,.18,3,1.9,3.9), box(.18,3.8,.18,-3,1.9,8.1), box(.18,3.8,.18,3,1.9,8.1)]), std('#16252E'));
+
+/* ---------------- sillas ---------------- */
+const SEAT_GEO = merge([box(.48,.09,.44, 0,.44,0), box(.48,.5,.07, 0,.71,.21), box(.1,.4,.3, 0,.2,0)]);
+const SIT_GEO = merge([box(.4,.52,.26, 0,.8,.08), box(.38,.15,.44, 0,.55,-.12), new THREE.IcosahedronGeometry(.125,1).translate(0,1.2,.05)]);
+const STAND_GEO = merge([box(.32,.84,.22, 0,.42,0), box(.42,.62,.27, 0,1.14,0), new THREE.IcosahedronGeometry(.125,1).translate(0,1.6,0)]);
+const CLOTHES = ['#3A4852','#4E5C66','#6B767E','#8C959B','#2D3940','#7B6B5F','#5D4F47','#A4ACB1','#45545E','#6F6056','#34424B','#55636B'].map(c => new THREE.Color(c));
+
+const seats = [];
+for (let r=0;r<PLAT.rows;r++) for (let k=1;k<=36;k++){
+  const x = k<=18 ? -.8 - (18-k)*SP - SP/2 : .8 + (k-19)*SP + SP/2;
+  seats.push({ zone:'platinum', row:r, rowLabel:LET[r], num:k, pos:new V3(x, PLAT.h0 + r*PLAT.rake, PLAT.z0 + r*PLAT.dz + .05), fwd:new V3(0,0,-1), rotY:0 });
+}
+seats.push(...standSeats(ST.west, -50, 0, 'butaca'));
+seats.push(...standSeats(ST.west, 0, 50, 'preferencia', { part:'oeste' }));
+seats.push(...standSeats(ST.east, -50, 50, 'preferencia', { part:'este' }));
+seats.push(...standSeats(ST.south, -30, 30, 'general'));
+seats.push(...standSeats(ST.north, -30, 30, 'neutral'));
+for (const cn of CORNERS) seats.push(...cornerSeats(cn));
+
+const OCC = { platinum:.46, butaca:.48, preferencia:.5, general:.52, neutral:0 };
+for (const s of seats) s.occ = rnd() < OCC[s.zone];
+const findSeat = (zone, rowLabel, num) => seats.find(s => s.zone===zone && s.rowLabel===rowLabel && s.num===num);
+const nearestSeat = (zone, p, part) => { let b=null, bd=1e9; for (const s of seats){ if (s.zone!==zone || (part && s.part!==part)) continue; const d=s.pos.distanceToSquared(p); if (d<bd){bd=d;b=s;} } return b; };
+const DEMO_SEAT = findSeat('platinum','C',34);
+DEMO_SEAT.occ = false; findSeat('platinum','B',34).occ = false; for (const n of [30,31,32,33,34,35]) findSeat('platinum','B',n).occ = false;
+findSeat('platinum','C',33).occ = false;
+const GA_POV = {
+  preferencia: { este: nearestSeat('preferencia', new V3(45, 0, -6), 'este'), oeste: nearestSeat('preferencia', new V3(-45, 0, 20), 'oeste') },
+  general: nearestSeat('general', new V3(-5, 0, 65), null),
+  frente: { zone:'frente', pos:new V3(2.6, .08, -29.6), fwd:new V3(0,0,-1), stand:true }
+};
+for (const s of [GA_POV.preferencia.este, GA_POV.preferencia.oeste, GA_POV.general]) s.occ = false;
+
+const dummy = new THREE.Object3D();
+const seatColor = { occ:new THREE.Color('#18242C'), neutral:new THREE.Color('#2B3D49') };
+const seatMats = {}, seatMeshes = {}, seatsByZone = {};
+for (const s of seats) (seatsByZone[s.zone] ||= []).push(s);
+function seatMatrix(s, scale=1) { dummy.position.copy(s.pos); dummy.rotation.set(0, s.rotY, 0); dummy.scale.setScalar(scale); dummy.updateMatrix(); return dummy.matrix; }
+for (const [z, list] of Object.entries(seatsByZone)) {
+  const mat = std('#ffffff', { roughness:.78 }); seatMats[z] = mat;
+  const m = new THREE.InstancedMesh(SEAT_GEO, mat, list.length);
+  const avail = z==='neutral' ? seatColor.neutral : new THREE.Color(ZONES[z].color);
+  list.forEach((s,i) => { s.idx = i; m.setMatrixAt(i, seatMatrix(s)); m.setColorAt(i, s.occ ? seatColor.occ : avail); });
+  m.castShadow = z==='platinum'; m.receiveShadow = true; scene.add(m); seatMeshes[z] = m;
+}
+// público sentado
+const seated = seats.filter(s => s.occ);
+const peopleSit = new THREE.InstancedMesh(SIT_GEO, std('#ffffff', { roughness:.92 }), seated.length);
+seated.forEach((s,i) => { s.person = i; peopleSit.setMatrixAt(i, seatMatrix(s)); peopleSit.setColorAt(i, CLOTHES[Math.floor(rnd()*CLOTHES.length)]); });
+peopleSit.castShadow = true; peopleSit.receiveShadow = true; scene.add(peopleSit);
+// público de pie (Zona Frente) y luces de celular
+{
+  const spots = [], phones = [];
+  for (let x=-14.3; x<=14.3; x+=.72) for (let z=-34.6; z<=-24.4; z+=.74) {
+    const px = x + (rnd()-.5)*.42, pz = z + (rnd()-.5)*.42;
+    if (rnd() > .97 - (pz+34.6)/10*.3) continue;
+    if (Math.hypot(px - GA_POV.frente.pos.x, pz - GA_POV.frente.pos.z) < .8) continue;
+    spots.push([px, pz]);
+    if (rnd() < .13) phones.push(px + (rnd()-.5)*.3, 1.95 + rnd()*.35, pz - .18);
+  }
+  const m = new THREE.InstancedMesh(STAND_GEO, std('#ffffff', { roughness:.92 }), spots.length);
+  spots.forEach(([x,z],i) => { dummy.position.set(x, .08, z); dummy.rotation.set(0, (rnd()-.5)*.7, 0); dummy.scale.set(1, .9 + rnd()*.13, 1); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, CLOTHES[Math.floor(rnd()*CLOTHES.length)]); });
+  m.castShadow = true; m.receiveShadow = true; scene.add(m);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(phones,3));
+  const dotCv = document.createElement('canvas'); dotCv.width = dotCv.height = 32; const dc = dotCv.getContext('2d');
+  const rg = dc.createRadialGradient(16,16,0,16,16,16); rg.addColorStop(0,'#fff'); rg.addColorStop(.35,'rgba(255,255,255,.9)'); rg.addColorStop(1,'rgba(255,255,255,0)'); dc.fillStyle = rg; dc.fillRect(0,0,32,32);
+  var phoneMat = new THREE.PointsMaterial({ map:new THREE.CanvasTexture(dotCv), color:'#E4F0FF', size:.22, transparent:true, opacity:.9, depthWrite:false, fog:false });
+  scene.add(new THREE.Points(g, phoneMat));
+}
+
+// silla seleccionada
+const sel = new THREE.Group();
+const selSeat = new THREE.Mesh(SEAT_GEO, std(GREEN, { emissive:GREEN, emissiveIntensity:.55, roughness:.55 }));
+const selRing = new THREE.Mesh(new THREE.RingGeometry(.34,.46,40).rotateX(-PI/2), basic(GREEN, { transparent:true, opacity:.85, depthWrite:false }));
+selRing.position.y = .03;
+const selLight = new THREE.PointLight(GREEN, 0, 4.5, 2); selLight.position.set(0, 1.1, 0);
+sel.add(selSeat, selRing, selLight); sel.visible = false; scene.add(sel);
+
+/* ---------------- colores de zonas (enfocar / apagar) ---------------- */
+const look = { focus:null, ga:false };
+const tmpC = new THREE.Color();
+function updateZoneColors(k) {
+  for (const id of ORDER) {
+    const dim = look.focus && look.focus !== id ? .3 : 1;
+    const greenOn = look.ga && look.focus === id;
+    tmpC.copy(zoneBase[id]).multiplyScalar(dim); if (greenOn) tmpC.copy(GREEN).multiplyScalar(.62);
+    zoneMats[id].color.lerp(tmpC, k);
+    if (seatMats[id]) { tmpC.setScalar(dim); if (greenOn) tmpC.setRGB(.62, 1.25, .5); seatMats[id].color.lerp(tmpC, k); }
+  }
+}
+
+/* ---------------- cámara ---------------- */
+const cam = { fov:50, mode:'orbit', target:new V3(), az:.62, el:.8, r:200, pos:new V3(), yaw:0, pitch:0, fly:null, base:{yaw:0,pitch:0}, dyaw:0, dpitch:0, lim:null, last:-1e9, home:null };
+const portrait = () => innerHeight > innerWidth;
+function orbitPos(o, out=new V3()) { return out.set(o.target.x + o.r*Math.sin(o.az)*Math.cos(o.el), o.target.y + o.r*Math.sin(o.el), o.target.z + o.r*Math.cos(o.az)*Math.cos(o.el)); }
+function anglesTo(from, to) { const d = to.clone().sub(from).normalize(); return { yaw:Math.atan2(-d.x, -d.z), pitch:Math.asin(clamp(d.y,-1,1)) }; }
+const unwrap = (a, ref) => { while (a-ref > PI) a -= 2*PI; while (a-ref < -PI) a += 2*PI; return a; };
+const ease = u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u+2, 3)/2;
+// interpolación suave sin pasarse de los puntos (evita que la cámara atraviese cosas)
+function herm(vals, i, u) {
+  const n = vals.length, sl = j => {
+    if (j <= 0) return vals[1] - vals[0];
+    if (j >= n-1) return vals[n-1] - vals[n-2];
+    const d0 = vals[j] - vals[j-1], d1 = vals[j+1] - vals[j];
+    return d0*d1 <= 0 ? 0 : Math.sign(d1) * Math.min(Math.abs(d0), Math.abs(d1));
+  };
+  const u2 = u*u, u3 = u2*u;
+  return (2*u3-3*u2+1)*vals[i] + (u3-2*u2+u)*sl(i) + (-2*u3+3*u2)*vals[i+1] + (u3-u2)*sl(i+1);
+}
+
+function overviewView() { return { target:new V3(0, 0, -2), az:cam.home ?? .62, el:portrait() ? .9 : .66, r:portrait() ? 318 : 175, lim:{ el:[.32,1.32], r:[.5,1.4], az:null } }; }
+function zoneView(id) {
+  const P = portrait();
+  if (id === 'platinum') return P ? { target:new V3(.6, 1, -13.5), az:.1, el:1.02, r:53, lim:{ el:[.6,1.3], r:[.55,1.3], az:.55 } }
+                                  : { target:new V3(0, 1, -17), az:.18, el:.78, r:33, lim:{ el:[.45,1.3], r:[.55,1.3], az:.6 } };
+  if (id === 'butaca') return P ? { target:new V3(-46, 3.5, -27), az:.62, el:.5, r:40, lim:{ el:[.25,1.1], r:[.55,1.3], az:.5 } }
+                                : { target:new V3(-46, 4, -25), az:1.2, el:.62, r:50, lim:{ el:[.35,1.25], r:[.55,1.3], az:.55 } };
+}
+function setOrbit(v) { cam.mode = 'orbit'; cam.target.copy(v.target); cam.az = v.az; cam.el = v.el; cam.r = v.r; cam.lim = { ...v.lim, az0:v.az, r0:v.r }; }
+function viewKey(v) { const p = orbitPos(v); const a = anglesTo(p, v.target); return { p, yaw:a.yaw, pitch:a.pitch, f:baseFov() }; }
+
+function startFly(keys, dur, done) {
+  for (let i=1;i<keys.length;i++) keys[i].yaw = unwrap(keys[i].yaw, keys[i-1].yaw);
+  cam.mode = 'fly'; cam.fly = { keys, dur, t0:performance.now(), done };
+}
+function evalFly(f, now) {
+  const u = Math.min(1, (now - f.t0) / (f.dur*1000)), e = ease(u), k = f.keys;
+  let i = 0; while (i < k.length-2 && e > k[i+1].t) i++;
+  const lu = clamp((e - k[i].t) / (k[i+1].t - k[i].t), 0, 1);
+  const H = fn => herm(k.map(fn), i, lu);
+  cam.pos.set(H(q => q.p.x), H(q => q.p.y), H(q => q.p.z));
+  cam.yaw = H(q => q.yaw); cam.pitch = H(q => q.pitch); cam.fov = H(q => q.f);
+  return u >= 1;
+}
+const curKey = t => ({ p:cam.pos.clone(), yaw:cam.yaw, pitch:cam.pitch, f:cam.fov, t });
+const baseFov = () => portrait() ? 56 : 44, seatFov = () => portrait() ? 66 : 50;
+function flyToView(v, dur, done) {
+  const end = viewKey(v), start = curKey(0);
+  const mid = { p:start.p.clone().lerp(end.p, .5), yaw:0, pitch:0, t:.5 };
+  mid.p.y += start.p.distanceTo(end.p) * .12;
+  const ey = unwrap(end.yaw, start.yaw);
+  mid.yaw = (start.yaw + ey) / 2; mid.pitch = (start.pitch + end.pitch) / 2; mid.f = (start.f + end.f) / 2;
+  end.yaw = ey; end.t = 1;
+  startFly([start, mid, end], dur, () => { setOrbit(v); done && done(); });
+}
+const STAGE_T = new V3(0, 3.4, -40), SCREEN_T = new V3(0, 8.4, -47);
+function flyToSeat(s, done) {
+  const S = s.pos, f = s.fwd, eye = s.stand ? 1.68 : 1.15;
+  const E = S.clone().addScaledVector(f, .06); E.y += eye;
+  const P1 = S.clone().addScaledVector(f, 3.4); P1.y += eye + 1.9;
+  const P2 = S.clone().addScaledVector(f, -.45); P2.y += eye + .38;
+  const aim = S.clone(); aim.y += .55;
+  const a1 = anglesTo(P1, aim), a2 = anglesTo(P2, STAGE_T); a2.pitch = -.16;
+  const a3 = anglesTo(E, STAGE_T);
+  // giro: pasa por encima de la silla y voltea hacia la tarima
+  const F = seatFov(), f0 = cam.fov;
+  startFly([curKey(0), { p:P1, ...a1, f:(f0+F)/2, t:.48 }, { p:P2, ...a2, f:F, t:.8 }, { p:E, ...a3, f:F, t:1 }], 3.1, () => {
+    const a4 = anglesTo(E, SCREEN_T);
+    const k0 = curKey(0);
+    startFly([k0, { p:E.clone(), yaw:k0.yaw - .5, pitch:k0.pitch + .02, f:F, t:.36 }, { p:E.clone(), yaw:k0.yaw - .06, pitch:k0.pitch, f:F, t:.62 }, { p:E.clone(), yaw:a4.yaw, pitch:a4.pitch, f:F, t:1 }], 2.6, () => {
+      cam.mode = 'look'; cam.base = { yaw:cam.yaw, pitch:cam.pitch }; cam.dyaw = 0; cam.dpitch = 0;
+    });
+    done && done();
+  });
+}
+
+/* ---------------- selección de silla ---------------- */
+let selected = null, hiddenPersons = [];
+function hidePerson(s) {
+  if (s && s.person != null) { peopleSit.setMatrixAt(s.person, seatMatrix(s, 0)); peopleSit.instanceMatrix.needsUpdate = true; hiddenPersons.push(s); }
+}
+function selectSeatVisual(s) {
+  clearSeat();
+  selected = s;
+  if (s.idx != null) {
+    const m = seatMeshes[s.zone]; m.setMatrixAt(s.idx, seatMatrix(s, 0)); m.instanceMatrix.needsUpdate = true;
+    sel.position.copy(s.pos); sel.rotation.set(0, s.rotY, 0); sel.visible = true; selLight.intensity = 2.2;
+    const behindP = s.pos.clone().addScaledVector(s.fwd, s.zone==='platinum' ? -PLAT.dz : -D); behindP.y = s.pos.y;
+    let b = null, bd = 1e9; for (const o of seatsByZone[s.zone]) { if (o.row !== s.row+1) continue; const d = o.pos.distanceToSquared(behindP); if (d < bd) { bd = d; b = o; } }
+    if (b && bd < .5) hidePerson(b);
+  }
+  hideAround(s);
+}
+const tmpV = new V3();
+function hideAround(s) {
+  if (!seatsByZone[s.zone]) return;
+  for (const o of seatsByZone[s.zone]) {
+    if (o === s) continue;
+    const d = o.pos.distanceTo(s.pos), ahead = tmpV.copy(o.pos).sub(s.pos).dot(s.fwd);
+    if ((o.row === s.row && d < 1.5) || (ahead > .2 && d < 2.6)) hidePerson(o);
+  }
+}
+function clearSeat() {
+  if (selected && selected.idx != null) { const m = seatMeshes[selected.zone]; m.setMatrixAt(selected.idx, seatMatrix(selected)); m.instanceMatrix.needsUpdate = true; }
+  for (const h of hiddenPersons) peopleSit.setMatrixAt(h.person, seatMatrix(h));
+  if (hiddenPersons.length) { peopleSit.instanceMatrix.needsUpdate = true; hiddenPersons = []; }
+  selected = null; sel.visible = false; selLight.intensity = 0;
+}
+
+/* ---------------- panel ---------------- */
+const sheet = document.getElementById('sheet'), sheetIn = document.getElementById('sheetIn');
+const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+const ICON_DRAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16"/></svg>';
+let sheetHidden = true;
+function showSheet(html) { sheetIn.innerHTML = `<div class="fade">${html}</div>`; sheet.classList.remove('hidden'); sheetHidden = false; }
+function hideSheet() { sheet.classList.add('hidden'); sheetHidden = true; }
+
+const state = { view:'overview', zone:null, part:null, seat:null, qty:2 };
+function panelOverview() {
+  showSheet(`<div class="head"><h2>Escoge tu zona</h2><span class="hint">o toca el estadio</span></div>
+  <ul class="zones">${ORDER.map(id => { const z = ZONES[id]; return `<li data-act="zone" data-z="${id}" role="button" tabindex="0"><i class="dot" style="--c:${z.color}"></i><div class="zn"><b>${z.name}</b><small>${z.sub}</small></div><span class="price">${fmt(z.price)}</span></li>`; }).join('')}</ul>`);
+}
+function panelPick(id) {
+  const z = ZONES[id];
+  showSheet(`<div class="row"><button class="back" data-act="home">${ICON_BACK}Zonas</button><span class="price">${fmt(z.price)}</span></div>
+  <h2>${z.name}</h2><p class="lead">Toca la silla que quieras</p>
+  <div class="legend"><span><i style="background:${z.color}"></i>Disponible</span><span><i style="background:#2A3842"></i>Ocupada</span><span><i style="background:var(--green)"></i>Tu silla</span></div>`);
+}
+function seatLabel(s) { return `${ZONES[s.zone].name} · Fila ${s.rowLabel} · Silla ${s.num}`; }
+function panelSeated(s) {
+  const z = ZONES[s.zone];
+  showSheet(`<p class="eyebrow">${seatLabel(s)}</p>
+  <h2 class="view-title">Así vas a ver <em>la tarima</em></h2>
+  <div class="meta"><span class="price">${fmt(z.price)}</span><span>Puerta ${z.door}</span><span class="drag">${ICON_DRAG}Arrastra para mirar</span></div>
+  <div class="actions"><button class="btn primary" data-act="buy">Comprar boleto</button><button class="btn ghost" data-act="change">Cambiar silla</button></div>`);
+}
+function gaWhere() { return state.zone==='preferencia' ? PART_LABEL[state.part] : ZONES[state.zone].sub; }
+function panelGA() {
+  const z = ZONES[state.zone];
+  showSheet(`<p class="eyebrow">${z.name} · ${gaWhere()}</p>
+  <h2 class="view-title">Así vas a ver <em>la tarima</em></h2>
+  <div class="meta"><span>Vista aproximada desde tu zona</span><span class="drag">${ICON_DRAG}Arrastra</span></div>
+  <div class="qty"><span class="lbl">Boletos · <b class="price" id="tot">${fmt(z.price*state.qty)}</b></span><div class="ctl"><button data-act="minus" aria-label="Quitar uno">−</button><output id="q">${state.qty}</output><button data-act="plus" aria-label="Agregar uno">+</button></div></div>
+  <div class="actions"><button class="btn primary" data-act="buy">${state.qty>1 ? 'Comprar boletos' : 'Comprar boleto'}</button><button class="btn ghost" data-act="home">Cambiar zona</button></div>`);
+}
+
+sheet.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || REC) return;
+  const act = b.dataset.act;
+  if (act === 'zone') selectZone(b.dataset.z, b.dataset.z==='preferencia' ? 'este' : null);
+  else if (act === 'home') goHome();
+  else if (act === 'change') changeSeat();
+  else if (act === 'buy') buy();
+  else if (act === 'minus' || act === 'plus') {
+    state.qty = clamp(state.qty + (act==='plus' ? 1 : -1), 1, 8);
+    document.getElementById('q').textContent = state.qty;
+    document.getElementById('tot').textContent = fmt(ZONES[state.zone].price*state.qty);
+    sheet.querySelector('[data-act=buy]').textContent = state.qty>1 ? 'Comprar boletos' : 'Comprar boleto';
+  }
+});
+sheet.addEventListener('keydown', e => { if ((e.key==='Enter'||e.key===' ') && e.target.matches('li[data-act]')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------------- flujo ---------------- */
+function selectZone(id, part) {
+  const z = ZONES[id];
+  state.zone = id; state.part = part || (id==='preferencia' ? 'este' : null); state.qty = 2;
+  clearSeat(); hideSheet();
+  look.focus = id; look.ga = z.kind === 'ga';
+  if (z.kind === 'seat') {
+    state.view = 'zone';
+    flyToView(zoneView(id), 2.4, () => panelPick(id));
+  } else {
+    state.view = 'ga';
+    const pov = id==='preferencia' ? GA_POV.preferencia[state.part] : GA_POV[id];
+    clearSeat(); if (!pov.stand) hideAround(pov);
+    if (!pov.stand) { const behind = nearestSeat(pov.zone, pov.pos.clone().addScaledVector(pov.fwd, -D).setY(pov.pos.y + RISE), pov.part); if (behind && behind.row === pov.row+1) hidePerson(behind); }
+    flyToSeat(pov, () => panelGA());
+  }
+}
+function selectSeat(s) {
+  state.seat = s; state.view = 'seated';
+  selectSeatVisual(s); hideSheet();
+  flyToSeat(s, () => { look.focus = null; panelSeated(s); });
+}
+function changeSeat() {
+  clearSeat(); hideSheet(); look.focus = state.zone; state.view = 'zone';
+  flyToView(zoneView(state.zone), 2.4, () => panelPick(state.zone));
+}
+function goHome() {
+  clearSeat(); hideSheet(); look.focus = null; look.ga = false; state.view = 'overview';
+  const v = overviewView();
+  flyToView(v, 2.6, () => { panelOverview(); });
+}
+const ticketWrap = document.getElementById('ticketWrap');
+function buy() {
+  const z = ZONES[state.zone], s = state.view==='seated' ? state.seat : null;
+  const door = state.zone==='preferencia' ? (state.part==='oeste' ? '4' : '6') : z.door;
+  const code = s ? `MF-${s.zone.slice(0,2).toUpperCase()}${s.rowLabel}${s.num}-${(s.num*7919 % 9000 + 1000)}` : `MF-${state.zone.slice(0,2).toUpperCase()}-${state.qty}${(z.price % 997) + 100}`;
+  const cells = s ? [['Zona', z.name], ['Fila', s.rowLabel], ['Silla', s.num], ['Puerta', door]]
+                  : [['Zona', z.name], ['Boletos', state.qty], ['', ''], ['Puerta', door]];
+  ticketWrap.innerHTML = `<div class="ticket" id="tk">
+    <div class="t-head"><div class="t-kick">Boleto digital</div><div class="t-title">MERENDÓN <em>FEST</em></div>
+      <div class="t-sub">Sábado 13 de marzo<br>Estadio Francisco Morazán, San Pedro Sula</div></div>
+    <div class="t-grid">${cells.map(([k,v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+    <div class="t-perf" id="perf"></div>
+    <div class="t-foot"><canvas id="qr" width="29" height="29" aria-label="Código QR del boleto"></canvas>
+      <div class="t-code"><small>Código</small><b>${code}</b><span class="t-demo">Boleto de demostración</span></div></div>
+  </div><button class="btn primary" data-act="done">Listo</button>`;
+  ticketWrap.hidden = false;
+  const tk = document.getElementById('tk'); tk.style.setProperty('--perf', document.getElementById('perf').offsetTop + 'px');
+  drawQR(document.getElementById('qr'), code);
+  hideSheet();
+}
+ticketWrap.addEventListener('click', e => { if (e.target.closest('[data-act=done]') && !REC) { ticketWrap.hidden = true; goHome(); } });
+function drawQR(cv, text) {
+  let h = 0; for (const ch of text) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  const r = () => (h = (h*1103515245 + 12345) >>> 0) / 4294967296;
+  const N = 25, c = cv.getContext('2d'); cv.width = cv.height = N + 4;
+  c.fillStyle = '#F2F4F5'; c.fillRect(0,0,N+4,N+4); c.fillStyle = '#041B29';
+  const finder = (x,y) => { for (let i=0;i<7;i++) for (let j=0;j<7;j++) if (i===0||i===6||j===0||j===6||(i>1&&i<5&&j>1&&j<5)) c.fillRect(x+i+2, y+j+2, 1, 1); };
+  const inF = (i,j) => (i<8&&j<8) || (i>N-9&&j<8) || (i<8&&j>N-9);
+  for (let i=0;i<N;i++) for (let j=0;j<N;j++) { if (inF(i,j)) continue; if ((i===6||j===6) ? (i+j)%2===0 : r() < .48) c.fillRect(i+2, j+2, 1, 1); }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  for (let i=0;i<5;i++) for (let j=0;j<5;j++) if (i===0||i===4||j===0||j===4||(i===2&&j===2)) c.fillRect(N-9+i+2, N-9+j+2, 1, 1);
+}
+
+/* ---------------- toques y arrastre ---------------- */
+const pointers = new Map(); let moved = 0, pinchD = 0;
+const raycaster = new THREE.Raycaster();
+canvas.addEventListener('pointerdown', e => {
+  if (REC) return; canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (pointers.size === 1) moved = 0;
+  if (pointers.size === 2) { const [a,b] = [...pointers.values()]; pinchD = Math.hypot(a.x-b.x, a.y-b.y); }
+  cam.last = performance.now();
+});
+canvas.addEventListener('pointermove', e => {
+  const p = pointers.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  cam.last = performance.now();
+  if (pointers.size === 2) {
+    const [a,b] = [...pointers.values()]; const d = Math.hypot(a.x-b.x, a.y-b.y);
+    if (pinchD > 0 && cam.mode === 'orbit') zoom(pinchD / d); pinchD = d; moved += 99; return;
+  }
+  moved += Math.abs(dx) + Math.abs(dy);
+  if (moved < 6) return;
+  if (cam.mode === 'orbit') {
+    cam.az -= dx * .0055; cam.el = clamp(cam.el + dy * .004, cam.lim.el[0], cam.lim.el[1]);
+    if (cam.lim.az != null) cam.az = clamp(cam.az, cam.lim.az0 - cam.lim.az, cam.lim.az0 + cam.lim.az);
+  } else if (cam.mode === 'look') {
+    cam.dyaw = clamp(cam.dyaw + dx * .0038, -1.7, 1.7); cam.dpitch = clamp(cam.dpitch + dy * .0034, -.55 - cam.base.pitch, .75 - cam.base.pitch);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  const single = pointers.size === 1; pointers.delete(e.pointerId);
+  if (single && moved < 8) tap(e.clientX, e.clientY);
+  if (pointers.size < 2) pinchD = 0;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', e => pointers.delete(e.pointerId));
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (cam.mode === 'orbit') zoom(1 + e.deltaY * .0012); cam.last = performance.now(); }, { passive:false });
+function zoom(f) { const r0 = cam.lim.r0; cam.r = clamp(cam.r * f, r0 * cam.lim.r[0], r0 * cam.lim.r[1]); }
+
+function zoneAt(x, y) {
+  raycaster.setFromCamera(new THREE.Vector2(x/innerWidth*2-1, -(y/innerHeight)*2+1), camera);
+  const hit = raycaster.intersectObjects(pickMeshes, false)[0];
+  return hit ? hit.object.userData : null;
+}
+const proj = new V3();
+function toScreen(p) { proj.copy(p).project(camera); return { x:(proj.x+1)/2*innerWidth, y:(1-proj.y)/2*innerHeight, z:proj.z }; }
+function seatAt(x, y) {
+  let best = null, bd = 1e12;
+  for (const s of seatsByZone[state.zone]) { if (s.occ) continue; const q = toScreen(s.pos.clone().setY(s.pos.y + .5)); if (q.z > 1) continue; const d = (q.x-x)**2 + (q.y-y)**2; if (d < bd) { bd = d; best = s; } }
+  return bd < 60*60 ? best : null;
+}
+function tap(x, y) {
+  if (cam.mode === 'fly') return;
+  if (state.view === 'overview') { const z = zoneAt(x, y); if (z) selectZone(z.zone, z.part); }
+  else if (state.view === 'zone') {
+    const s = seatAt(x, y); if (s) return selectSeat(s);
+    const z = zoneAt(x, y); if (z && z.zone !== state.zone) selectZone(z.zone, z.part);
+  }
+}
+
+/* ---------------- tamaño, desplazamiento por el panel ---------------- */
+let occH = 0, occW = 0;
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; if (cam.mode === 'orbit') cam.fov = baseFov(); else if (cam.mode === 'look') cam.fov = seatFov();
+  if (cam.mode === 'orbit' && state.view === 'overview') { const v = overviewView(); cam.r = v.r; cam.el = v.el; cam.lim = { ...v.lim, r0:v.r }; }
+}
+addEventListener('resize', resize);
+const wide = () => innerWidth >= 900 && innerWidth >= innerHeight;
+function updateOffset(dt) {
+  const k = 1 - Math.exp(-dt * 4.5);
+  const th = sheetHidden ? 0 : (wide() ? 0 : sheet.offsetHeight - 10);
+  const tw = sheetHidden ? 0 : (wide() ? sheet.offsetWidth + 24 : 0);
+  occH += (th - occH) * k; occW += (tw - occW) * k;
+  camera.setViewOffset(innerWidth, innerHeight, -occW/2, occH/2, innerWidth, innerHeight);
+}
+
+/* ---------------- bucle ---------------- */
+let last = performance.now(), T = 0, ledT = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (cam.mode === 'fly') { if (evalFly(cam.fly, now)) { const cb = cam.fly.done; cam.fly = null; cb && cb(); } }
+  if (cam.mode === 'orbit') {
+    if (state.view === 'overview' && now - cam.last > 3500) cam.az += dt * .06;
+    if (state.view === 'overview') cam.home = cam.az;
+    orbitPos(cam, cam.pos); const a = anglesTo(cam.pos, cam.target); cam.yaw = a.yaw; cam.pitch = a.pitch;
+  } else if (cam.mode === 'look') { cam.yaw = cam.base.yaw + cam.dyaw; cam.pitch = cam.base.pitch + cam.dpitch; }
+  camera.position.copy(cam.pos); camera.rotation.set(cam.pitch, cam.yaw, 0, 'YXZ'); camera.fov = cam.fov;
+  updateOffset(dt);
+  updateZoneColors(1 - Math.exp(-dt * 4));
+  for (const b of beams) { const u = b.userData; b.rotation.set(-.62 + Math.sin(T*u.sp + u.ph)*.32, 0, Math.sin(T*u.sp*.8 + u.ph*1.7)*.55 - u.x*.012); }
+  phoneMat.opacity = .7 + Math.sin(T*3)*.2;
+  if (sel.visible) { const p = (T*1.2) % 1; selRing.scale.setScalar(1 + p*.9); selRing.material.opacity = .85*(1-p); }
+  if (T - ledT > 1/15) { drawLED(T); ledT = T; }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- modo grabación ---------------- */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function tapFx(x, y) { const d = document.createElement('div'); d.className = 'tap'; d.style.left = x+'px'; d.style.top = y+'px'; document.getElementById('tapfx').appendChild(d); setTimeout(() => d.remove(), 900); }
+async function recordRun() {
+  document.body.classList.add('rec');
+  await wait(3000);
+  let q = toScreen(new V3(0, 1, -15)); tapFx(q.x, q.y); await wait(260);
+  selectZone('platinum');
+  await wait(2400 + 380);
+  q = toScreen(DEMO_SEAT.pos.clone().setY(DEMO_SEAT.pos.y + .5)); tapFx(q.x, q.y); await wait(260);
+  selectSeat(DEMO_SEAT);
+  await wait(3100 + 2600 + 350);
+  const btn = sheet.querySelector('[data-act=buy]'); const r = btn.getBoundingClientRect(); tapFx(r.left + r.width/2, r.top + r.height/2); await wait(260);
+  buy();
+}
+
+/* ---------------- inicio ---------------- */
+window.__demo = { state, cam, selectZone, selectSeat, findSeat, goHome, buy, DEMO_SEAT };
+(async () => {
+  try { await Promise.race([Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.load('italic 40px "Instrument Serif"')]), wait(2500)]); } catch(e){}
+  resize();
+  const v = overviewView(); setOrbit(v); orbitPos(cam, cam.pos);
+  drawLED(0);
+  renderer.compile(scene, camera);
+  requestAnimationFrame(frame);
+  setTimeout(() => document.getElementById('loader').classList.add('out'), 150);
+  panelOverview();
+  if (REC) recordRun();
+})();
+</script>
+</body>
+</html>
